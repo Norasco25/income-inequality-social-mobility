@@ -1,0 +1,11 @@
+# Raw microdata: re-download with `python src/download_data.py`
+data/raw/
+*.zip
+*.zip.part
+
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
