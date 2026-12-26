@@ -29,6 +29,7 @@ import io
 import json
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -57,7 +58,11 @@ WB_INDICATORS = {
 
 PUMS_URL = ("https://www2.census.gov/programs-surveys/acs/data/pums/"
             "{year}/1-Year/csv_p{state}.zip")
-RETRIEVAL_DATE = "2026-12-22"
+RETRIEVAL_DATE = None  # set to the actual run date in main()
+
+
+def retrieval_date() -> str:
+    return RETRIEVAL_DATE or date.today().isoformat()
 
 
 def download_world_bank() -> pd.DataFrame:
@@ -81,7 +86,7 @@ def download_world_bank() -> pd.DataFrame:
     df.index.name = "year"
     df = df.reset_index()
     df["gini_0_1"] = df["gini_index"] / 100.0
-    df["source"] = "World Bank WDI API v2 (retrieved " + RETRIEVAL_DATE + ")"
+    df["source"] = "World Bank WDI API v2 (retrieved " + retrieval_date() + ")"
     out = DATA_DIR / "world_bank_us_inequality.csv"
     df.to_csv(out, index=False)
     print(f"wrote {out} ({len(df)} rows)")
@@ -101,7 +106,7 @@ def download_cpi() -> pd.DataFrame:
     base = float(annual.loc[annual["year"] == 2023, "cpi_u_annual_avg"].iloc[0])
     annual["deflator_to_2023_usd"] = base / annual["cpi_u_annual_avg"]
     annual["source"] = ("FRED CPIAUCNS (BLS CPI-U), annual average of monthly "
-                        "values, retrieved " + RETRIEVAL_DATE)
+                        "values, retrieved " + retrieval_date() + ")")
     out = DATA_DIR / "cpi_deflator.csv"
     annual.to_csv(out, index=False)
     print(f"wrote {out}")
@@ -142,7 +147,7 @@ def main() -> int:
     if not args.skip_pums:
         download_pums()
     meta = {
-        "retrieval_date": RETRIEVAL_DATE,
+        "retrieval_date": retrieval_date(),
         "states": STATES, "years": YEARS,
         "world_bank_indicators": WB_INDICATORS,
         "pums_url_pattern": PUMS_URL,

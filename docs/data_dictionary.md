@@ -7,7 +7,7 @@ for every external source: **2026-12-22**.
 ## `world_bank_us_inequality.csv`
 World Bank WDI API v2, United States, 1990–2024.
 - `year`
-- `gini_index` — `SI.POV.GINI`, 0–100 scale, household income concept
+- `gini_index` — `SI.POV.GINI`, 0–100 scale, WDI household-income concept; check WDI metadata for the underlying source definition
 - `income_share_top10_pct` — `SI.DST.10TH.10` (%)
 - `income_share_bottom20_pct` — `SI.DST.FRST.20` (%)
 - `gini_0_1` — `gini_index / 100`
@@ -49,15 +49,17 @@ variables suffixed `_lag` (t−4) and `_now` (t), plus `pair`.
 
 ## `state_persistence.csv`
 One row per state.
-- `beta_persistence` — cohort persistence β from the state regression with
-  pair + female fixed effects (preferred), with `beta_std_error_hc1`,
+- `beta_persistence` — cohort persistence β from the within-state regression
+  with pair + female fixed effects, with `beta_std_error_hc1`,
   `beta_ci95_low/high`, `n_cohort_pairs` (= 24)
 - `beta_persistence_raw_no_female_fe` — same regression without the female
   fixed effect, shown to illustrate how level gaps inflate β
 - `mean_gini_2015_2023`, `gini_2015`, `gini_2023`, `mean_ba_plus_share`
 
 ## `regression_results.csv`
-Tidy coefficients for every model estimated in `src/analysis.py`:
+Tidy coefficients for every model estimated in `src/analysis.py`
+(model names state their fixed effects; `pooled_female_state_fe_preferred`
+is the preferred pooled specification):
 `model`, `term`, `estimate`, `std_error_hc1`, `t_stat`, `ci95_low`,
 `ci95_high`, `n_obs`, `r_squared`. The persistence coefficient is the row
 with `term == "beta_lag_log_income"`.

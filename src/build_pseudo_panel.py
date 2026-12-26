@@ -11,11 +11,10 @@ Sample definition (applied identically in every state-year)
 - ACS 1-year PUMS person records, age 25-64, personal income PINCP > 0.
 - PINCP is total personal income in the past 12 months (wages, self-
   employment, interest/dividends, retirement, Social Security, public
-  assistance, etc.), *before* taxes and transfers are only partly
-  captured.  It is an individual, not household, concept: no equivalence
-  scale is applied.  This is NOT the same income definition as the
-  World Bank household disposable-income Gini, and the two levels are
-  not directly comparable (see README, "Income definitions").
+  assistance, etc.), before tax.  It is an individual, not household,
+  concept: no equivalence scale is applied.  This is NOT the same income
+  definition as the World Bank household-income Gini, and the two levels
+  are not directly comparable (see README, "Income definitions").
 - Incomes are multiplied by ADJINC/1,000,000 (the Census adjustment to
   survey-year dollars; variable absent in some older files, then 1.0)
   and by the CPI-U deflator to constant 2023 dollars.  A uniform

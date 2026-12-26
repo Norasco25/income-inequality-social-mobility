@@ -13,9 +13,9 @@ t-1 and t (2015->2019 and 2019->2023):
 
     mean log income(c, t) = a + beta * mean log income(c, t-1) + e
 
-beta close to 1 means cohort income advantages persist almost fully
-as the cohort ages (low mobility in this limited sense); beta close
-to 0 would mean cohort mean incomes converge.  This is *cohort income
+A beta close to 1 means differences in cohort mean log income are
+largely retained as cohorts age; a beta close to 0 would mean those
+differences are much smaller four years later.  This is *cohort income
 persistence*, NOT a parent-child intergenerational elasticity: the ACS
 does not link adult children to parents, and the same people age
 through the life-cycle earnings profile between waves.  No causal
@@ -52,6 +52,8 @@ def ols(y: np.ndarray, X: np.ndarray, names: list[str]) -> pd.DataFrame:
     y = np.asarray(y, float)
     X = np.asarray(X, float)
     n, k = X.shape
+    if np.linalg.matrix_rank(X) < k:
+        raise ValueError("design matrix is rank deficient")
     XtX_inv = np.linalg.inv(X.T @ X)
     beta = XtX_inv @ X.T @ y
     resid = y - X @ beta
@@ -122,10 +124,11 @@ def design(df: pd.DataFrame, extra: list[np.ndarray] | None = None,
 
     The raw pooled slope is inflated by persistent *level* gaps between
     groups (female cohort cells earn less than male cells in every wave;
-    high-income states stay high-income).  The preferred specification
-    therefore adds a female fixed effect (and, as a sensitivity check,
-    state fixed effects) so beta is identified from cohort-to-cohort
-    differences within groups rather than from those level gaps.
+    high-income states stay high-income).  The preferred pooled
+    specification adds female and state fixed effects, so beta is
+    estimated from cohort-to-cohort differences within sex and state
+    rather than from those level gaps.  Sex- and pair-specific models use
+    narrower fixed-effect sets, as named in the results table.
     """
     cols = [np.ones(len(df)), df["mean_log_income_lag"].to_numpy(float)]
     names = ["intercept", "beta_lag_log_income"]
@@ -154,15 +157,16 @@ def run_models(pairs: pd.DataFrame, state_year: pd.DataFrame,
         table.insert(0, "model", model)
         results.append(table)
 
-    # Pooled: raw (pair FE only), preferred (+ female FE), sensitivity
-    # (+ female and state FE); then by sex and by pair.
+    # Pooled: raw (pair FE only), + female FE, and the preferred
+    # + female and state FE specification; then by sex and by pair.
     X, names = design(pairs)
     add("pooled_raw", ols(pairs["mean_log_income_now"], X, names))
     X, names = design(pairs, female_fe=True)
-    add("pooled_preferred_female_fe",
+    add("pooled_female_fe",
         ols(pairs["mean_log_income_now"], X, names))
     X, names = design(pairs, female_fe=True, state_fe=True)
-    add("pooled_female_state_fe", ols(pairs["mean_log_income_now"], X, names))
+    add("pooled_female_state_fe_preferred",
+        ols(pairs["mean_log_income_now"], X, names))
     for sex in ["male", "female"]:
         d = pairs[pairs["sex_label"] == sex]
         X, names = design(d)
@@ -177,7 +181,7 @@ def run_models(pairs: pd.DataFrame, state_year: pd.DataFrame,
         add("sensitivity_incl_partial_edge_cohorts",
             ols(pairs_all_cohorts["mean_log_income_now"], X, names))
 
-    # Education as structural variable: does a higher bachelor's+ share
+    # Education interaction: is a higher bachelor's+ share associated with
     # in the cohort go with weaker persistence?  BA share is centred so
     # the main beta is persistence at the average BA share.
     ba_c = pairs["ba_plus_share_lag"].to_numpy(float)
@@ -193,7 +197,7 @@ def run_models(pairs: pd.DataFrame, state_year: pd.DataFrame,
     # One beta per state (for the Gini-vs-beta scatter)
     state_rows = []
     for state, d in pairs.groupby("state"):
-        # Preferred state beta: female FE included (see design()).
+        # Within-state beta: pair and female fixed effects included.
         X, names = design(d, female_fe=True)
         tab = ols(d["mean_log_income_now"], X, names)
         add(f"state_{state}", tab)
@@ -258,7 +262,7 @@ def fig_state_gini(state_year: pd.DataFrame) -> None:
     ax.set_xticks([2015, 2019, 2023])
     ax.set_ylabel("Gini, personal income, age 25-64, PINCP>0")
     ax.set_xlabel("ACS 1-year PUMS")
-    ax.set_title("State personal-income Gini (ACS PUMS, authors' calculation)\n"
+    ax.set_title("State personal-income Gini (ACS PUMS calculation)\n"
                  "individual pre-tax income - not comparable in level to Fig. 1")
     ax.legend(ncol=4, frameon=False, fontsize=9, loc="upper center",
               bbox_to_anchor=(0.5, -0.14))
@@ -277,13 +281,13 @@ def fig_persistence(pairs: pd.DataFrame, pooled_beta: float) -> None:
     hi = max(pairs["mean_log_income_lag"].max(),
              pairs["mean_log_income_now"].max()) + 0.1
     ax.plot([lo, hi], [lo, hi], color="grey", lw=1, ls="--",
-            label="45-degree line (beta = 1, no convergence)")
+            label="45-degree line (equal log income)")
     x = pairs["mean_log_income_lag"].to_numpy(float)
     y = pairs["mean_log_income_now"].to_numpy(float)
     b, a = np.polyfit(x, y, 1)
     ax.plot([lo, hi], [a + b * lo, a + b * hi], color="#1f4e79", lw=1.6,
-            label=f"raw pooled fit (slope = {b:.3f}; see README on FE)")
-    ax.set_xlabel("Cohort mean log income at t-1 (2023 USD)")
+            label=f"pooled fit, no fixed effects (slope = {b:.3f})")
+    ax.set_xlabel("Cohort mean log income at t-4 (2023 USD)")
     ax.set_ylabel("Cohort mean log income at t (2023 USD)")
     ax.set_title("Cohort income persistence (pseudo-panel)\n"
                  "each point = 5-yr birth cohort x sex x state cell")
@@ -309,7 +313,7 @@ def fig_gatsby(state_tab: pd.DataFrame, corr: dict) -> None:
     xs = np.linspace(x.min() - 0.005, x.max() + 0.005, 10)
     ax.plot(xs, a + b * xs, color="#c0504d", lw=1.2, ls="--")
     ax.set_xlabel("Mean state Gini 2015-2023 (ACS personal income)")
-    ax.set_ylabel("Cohort persistence beta (higher = less mobility)")
+    ax.set_ylabel("Cohort persistence beta (higher = more persistence)")
     ax.set_title("Great-Gatsby-style plot across 8 states\n"
                  f"Pearson r = {corr['r']:.2f} (n = {corr['n']}, "
                  f"95% CI {corr['ci95_low']:.2f} to {corr['ci95_high']:.2f}); "
