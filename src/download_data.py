@@ -58,7 +58,7 @@ WB_INDICATORS = {
 
 PUMS_URL = ("https://www2.census.gov/programs-surveys/acs/data/pums/"
             "{year}/1-Year/csv_p{state}.zip")
-RETRIEVAL_DATE = None  # set to the actual run date in main()
+RETRIEVAL_DATE = None  # None means: use the actual run date
 
 
 def retrieval_date() -> str:

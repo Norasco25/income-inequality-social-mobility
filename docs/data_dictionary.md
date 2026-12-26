@@ -70,8 +70,9 @@ file) and `analysis_sample_n` (after the age/income filter).
 
 ## `headline_stats.json`
 Cross-state correlations (n = 8): Gini vs. β (Pearson `r` with Fisher-z
-95% CI, Spearman `spearman_rho`), BA+ share vs. Gini (`ba_vs_gini_r`),
-BA+ share vs. β (`ba_vs_beta_r`).
+95% CI, Spearman `spearman_rho`), BA+ share vs. Gini (`ba_vs_gini_r`
+with `ba_vs_gini_ci95_low/high`), BA+ share vs. β (`ba_vs_beta_r` with
+`ba_vs_beta_ci95_low/high`).
 
 ## `download_metadata.json`
 States, years, indicator codes, URL pattern, and retrieval date used by

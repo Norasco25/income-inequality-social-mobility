@@ -11,8 +11,9 @@ inequality governance*
 
 US income inequality is higher than in 1990 but has not risen much
 since the mid-2010s. In eight large states, cohort income advantages are
-moderately persistent: about 44% of a birth cohort's income advantage over
-comparable cohorts remains four years later. States with higher bachelor's-degree shares in the analysis sample show
+moderately persistent: a cohort cell with about 10% higher mean income
+than comparable cells is predicted to have about 4.4% higher mean income
+four years later (β ≈ 0.44 in log points). States with higher bachelor's-degree shares in the analysis sample show
 lower cohort persistence, but the data
 here cannot show that education *causes* mobility, and with only eight
 states they cannot confirm or refute a "Great Gatsby" relationship between
@@ -109,8 +110,8 @@ evidence.
 β here is cohort income persistence as cohorts age, **not**
 intergenerational mobility between parents and children; the two concepts
 are related but distinct, and this brief does not equate them. Survey
-incomes are top-coded and under-represent very high earners, so inequality
-is understated relative to tax data. Only people aged 25–64 with positive personal income in eight selected
+incomes are top-coded and under-represent very high earners, so these
+Ginis likely understate top-end inequality relative to tax-data concepts. Only people aged 25–64 with positive personal income in eight selected
 states are covered; the states are not a representative US sample, and
 migration between states changes cohort composition. Regression cells are
 unweighted, and intervals do not incorporate ACS replicate-weight sampling

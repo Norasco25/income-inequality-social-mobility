@@ -126,7 +126,7 @@ uses two different ones on purpose:
   only people aged 25–64 with positive income. Level ≈ 0.46–0.52.
 
 Individual pre-tax income is mechanically more unequal than household
-household income (no pooling within households, no tax/transfer
+income (no pooling within households, no tax/transfer
 redistribution, non-earners excluded). The two series answer different
 questions — national trend vs. cross-state/cohort structure — and their
 levels should not be compared directly. Within-series comparisons are
@@ -181,8 +181,8 @@ changes can still affect trends and rankings.
   groups of people. Educational upgrading within a cohort also shifts cell
   means.
 - **Exclusions.** Zero/negative incomes (including self-employment losses)
-  and ages outside 25–64 are excluded; results describe earners in prime
-  working age, not the whole population.
+  and ages outside 25–64 are excluded; results describe people aged 25–64
+  with positive income, not the whole population.
 - **Selected states.** These eight large states were chosen for size and
   regional/education contrast, not as a representative sample of the
   United States. Eight states cannot support a Great Gatsby curve, and

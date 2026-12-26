@@ -9,9 +9,9 @@ Reads the processed CSVs in data/ (no raw PUMS needed) and writes:
 Model
 -----
 For cohort c (5-year birth cohort x sex x state) observed in years
-t-1 and t (2015->2019 and 2019->2023):
+t-4 and t (2015->2019 and 2019->2023):
 
-    mean log income(c, t) = a + beta * mean log income(c, t-1) + e
+    mean log income(c, t) = a + beta * mean log income(c, t-4) + e
 
 A beta close to 1 means differences in cohort mean log income are
 largely retained as cohorts age; a beta close to 0 would mean those
@@ -181,8 +181,8 @@ def run_models(pairs: pd.DataFrame, state_year: pd.DataFrame,
         add("sensitivity_incl_partial_edge_cohorts",
             ols(pairs_all_cohorts["mean_log_income_now"], X, names))
 
-    # Education interaction: is a higher bachelor's+ share associated with
-    # in the cohort go with weaker persistence?  BA share is centred so
+    # Education interaction: does a higher bachelor's+ share in the
+    # cohort go with weaker persistence?  BA share is centred so
     # the main beta is persistence at the average BA share.
     ba_c = pairs["ba_plus_share_lag"].to_numpy(float)
     ba_c = ba_c - ba_c.mean()
@@ -271,7 +271,7 @@ def fig_state_gini(state_year: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def fig_persistence(pairs: pd.DataFrame, pooled_beta: float) -> None:
+def fig_persistence(pairs: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(7, 5.2))
     for pair, d in pairs.groupby("pair"):
         ax.scatter(d["mean_log_income_lag"], d["mean_log_income_now"],
@@ -343,20 +343,24 @@ def main() -> int:
         state_tab["mean_gini_2015_2023"].to_numpy(float),
         state_tab["beta_persistence"].to_numpy(float))
     # Education vs Gini / beta across states (descriptive, n=8)
-    corr["ba_vs_gini_r"] = pearson_with_ci(
+    ba_gini = pearson_with_ci(
         state_tab["mean_ba_plus_share"].to_numpy(float),
-        state_tab["mean_gini_2015_2023"].to_numpy(float))["r"]
-    corr["ba_vs_beta_r"] = pearson_with_ci(
+        state_tab["mean_gini_2015_2023"].to_numpy(float))
+    corr["ba_vs_gini_r"] = ba_gini["r"]
+    corr["ba_vs_gini_ci95_low"] = ba_gini["ci95_low"]
+    corr["ba_vs_gini_ci95_high"] = ba_gini["ci95_high"]
+    ba_beta = pearson_with_ci(
         state_tab["mean_ba_plus_share"].to_numpy(float),
-        state_tab["beta_persistence"].to_numpy(float))["r"]
+        state_tab["beta_persistence"].to_numpy(float))
+    corr["ba_vs_beta_r"] = ba_beta["r"]
+    corr["ba_vs_beta_ci95_low"] = ba_beta["ci95_low"]
+    corr["ba_vs_beta_ci95_high"] = ba_beta["ci95_high"]
     (DATA_DIR / "headline_stats.json").write_text(
         json.dumps(corr, indent=2) + "\n", encoding="utf-8")
 
-    pooled = results[(results["model"] == "pooled_raw")
-                     & (results["term"] == "beta_lag_log_income")].iloc[0]
     fig_world_bank(wb)
     fig_state_gini(state_year)
-    fig_persistence(pairs, float(pooled["estimate"]))
+    fig_persistence(pairs)
     fig_gatsby(state_tab, corr)
 
     pd.set_option("display.width", 120)
