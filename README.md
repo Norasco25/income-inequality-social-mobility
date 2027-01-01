@@ -248,7 +248,11 @@ python -m unittest discover tests
 ```
 
 Sanity tests for the weighted Gini and quantile, the OLS helper, and the
-Pearson/Spearman correlation helpers, using cases with known answers.
+Pearson/Spearman correlation helpers, using cases with known answers,
+plus tests that cohort pairing excludes edge cohorts and tiny cells and
+that the preferred design matrix carries the right fixed effects. The
+same suite runs in GitHub Actions (`.github/workflows/tests.yml`) on
+every push and pull request.
 
 ## Extensions
 
